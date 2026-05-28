@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>The Rising Phoenix Gallery · Business Bookkeeping</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="logo-slot" aria-label="Logo area">
+          <img id="brandLogo" src="../RPG Favicon.png" alt="The Rising Phoenix Gallery logo" onerror="this.style.display='none'; this.parentElement.classList.add('logo-fallback')" />
+          <span class="logo-fallback-text">RPG</span>
+        </div>
+        <div>
+          <p class="eyebrow">Offline‑First Bookkeeping</p>
+          <h1>The Rising Phoenix Gallery</h1>
+          <p class="subhead">Art gallery, glass studio, professional GM services, and game business bookkeeping</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="themeToggle" class="btn ghost" type="button">Toggle theme</button>
+        <button id="quickBackupBtn" class="btn" type="button">Backup JSON</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <nav class="nav" aria-label="Primary">
+          <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+          <button class="nav-btn" data-view="records">Records</button>
+          <button class="nav-btn" data-view="capture">Capture</button>
+          <button class="nav-btn" data-view="reports">Reports</button>
+          <button class="nav-btn" data-view="categories">Categories</button>
+          <button class="nav-btn" data-view="rules">Rules</button>
+          <button class="nav-btn" data-view="templates">Templates</button>
+          <button class="nav-btn" data-view="backup">Backup & Merge</button>
+          <button class="nav-btn" data-view="settings">Settings</button>
+        </nav>
+
+        <section class="sidebar-panel">
+          <h2>Business activities</h2>
+          <div id="activityLegend" class="stack compact"></div>
+        </section>
+
+        <section class="sidebar-panel">
+          <h2>Quick filters</h2>
+          <div class="stack compact">
+            <button class="btn small secondary quick-filter" data-quickfilter="uncategorized" type="button">Uncategorized</button>
+            <button class="btn small secondary quick-filter" data-quickfilter="missingInfo" type="button">Missing info</button>
+            <button class="btn small secondary quick-filter" data-quickfilter="missingReceipt" type="button">Missing receipt</button>
+            <button class="btn small secondary quick-filter" data-quickfilter="photoQueue" type="button">Photo review queue</button>
+            <button class="btn small secondary quick-filter" data-quickfilter="sharedOverhead" type="button">Shared / overhead</button>
+          </div>
+        </section>
+      </aside>
+
+      <main class="main">
+        <section id="view-dashboard" class="view active">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Overview</p>
+              <h2>Dashboard</h2>
+            </div>
+            <div class="section-actions">
+              <select id="dashboardYear"></select>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card accent-income">
+              <span>Income YTD</span>
+              <strong id="statIncome">$0.00</strong>
+            </article>
+            <article class="stat-card accent-expense">
+              <span>Expenses YTD</span>
+              <strong id="statExpense">$0.00</strong>
+            </article>
+            <article class="stat-card accent-net">
+              <span>Net Profit / Loss</span>
+              <strong id="statNet">$0.00</strong>
+            </article>
+            <article class="stat-card accent-alert">
+              <span>Needs Review</span>
+              <strong id="statNeedsReview">0</strong>
+            </article>
+          </div>
+
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head"><h3>Totals by activity</h3></div>
+              <div id="activityTotals" class="stack"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h3>Monthly trends</h3></div>
+              <div id="monthlyTrend" class="mini-chart"></div>
+            </section>
+          </div>
+
+          <div class="grid three">
+            <section class="panel">
+              <div class="panel-head"><h3>Recent entries</h3></div>
+              <div id="recentEntries" class="list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h3>Uncategorized / missing info</h3></div>
+              <div id="reviewQueues" class="list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h3>Top expense categories</h3></div>
+              <div id="topExpenseCategories" class="list"></div>
+            </section>
+          </div>
+
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head"><h3>Recurring vendors</h3></div>
+              <div id="recurringVendors" class="list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h3>Receipt photo review queue</h3></div>
+              <div id="photoQueue" class="list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-records" class="view">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Search, filter, sort</p>
+              <h2>Records</h2>
+            </div>
+            <div class="section-actions">
+              <button id="bulkAssignBtn" class="btn secondary" type="button">Bulk assign</button>
+              <button id="bulkReviewBtn" class="btn secondary" type="button">Bulk mark reviewed</button>
+              <button id="bulkDeleteBtn" class="btn danger" type="button">Bulk delete</button>
+            </div>
+          </div>
+
+          <section class="panel filter-panel">
+            <div class="filter-grid">
+              <label>
+                Search
+                <input id="filterSearch" type="search" placeholder="vendor, customer, notes, category, fingerprint" />
+              </label>
+              <label>
+                Type
+                <select id="filterType">
+                  <option value="all">All</option>
+                  <option value="expense">Expense</option>
+                  <option value="income">Income</option>
+                </select>
+              </label>
+              <label>
+                Year
+                <select id="filterYear"><option value="all">All</option></select>
+              </label>
+              <label>
+                Month
+                <select id="filterMonth">
+                  <option value="all">All</option>
+                  <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option>
+                  <option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option>
+                  <option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+                </select>
+              </label>
+              <label>
+                Category
+                <select id="filterCategory"><option value="all">All</option></select>
+              </label>
+              <label>
+                Activity
+                <select id="filterActivity"><option value="all">All</option></select>
+              </label>
+              <label>
+                Vendor / customer
+                <input id="filterParty" type="text" placeholder="Name" />
+              </label>
+              <label>
+                Amount min
+                <input id="filterAmountMin" type="number" step="0.01" />
+              </label>
+              <label>
+                Amount max
+                <input id="filterAmountMax" type="number" step="0.01" />
+              </label>
+              <label>
+                Status
+                <select id="filterFlags">
+                  <option value="all">All</option>
+                  <option value="uncategorized">Uncategorized</option>
+                  <option value="missingPhoto">Missing photo</option>
+                  <option value="missingNotes">Missing notes</option>
+                  <option value="missingInfo">Missing info</option>
+                  <option value="reimbursable">Reimbursable</option>
+                  <option value="photoQueue">Photo queue</option>
+                  <option value="duplicates">Potential duplicates</option>
+                </select>
+              </label>
+              <label>
+                Sort
+                <select id="filterSort">
+                  <option value="date_desc">Newest</option>
+                  <option value="date_asc">Oldest</option>
+                  <option value="amount_desc">Amount high → low</option>
+                  <option value="amount_asc">Amount low → high</option>
+                  <option value="party_asc">Vendor / customer A → Z</option>
+                  <option value="category_asc">Category A → Z</option>
+                </select>
+              </label>
+            </div>
+            <div class="toolbar-row">
+              <button id="clearFiltersBtn" class="btn ghost" type="button">Clear filters</button>
+              <button id="exportFilteredCsvBtn" class="btn secondary" type="button">Export filtered CSV</button>
+              <button id="openDedupBtn" class="btn secondary" type="button">Dedup review</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head split"><h3>Matching records</h3><span id="recordCountBadge" class="badge">0</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th><input id="selectAllRecords" type="checkbox" /></th>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Vendor / Customer</th>
+                    <th>Category</th>
+                    <th>Activity</th>
+                    <th>Amount</th>
+                    <th>Flags</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="recordsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="view-capture" class="view">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Capture and entry</p>
+              <h2>Create or edit record</h2>
+            </div>
+            <div class="section-actions">
+              <button id="newExpenseBtn" class="btn secondary" type="button">New expense</button>
+              <button id="newIncomeBtn" class="btn secondary" type="button">New income</button>
+            </div>
+          </div>
+
+          <form id="recordForm" class="record-form">
+            <input type="hidden" id="recordId" />
+            <div class="grid two">
+              <section class="panel form-panel">
+                <div class="panel-head"><h3>Core details</h3></div>
+                <div class="form-grid">
+                  <label>
+                    Record type
+                    <select id="recordType" required>
+                      <option value="expense">Expense</option>
+                      <option value="income">Income</option>
+                    </select>
+                  </label>
+                  <label>
+                    Date
+                    <input id="recordDate" type="date" required />
+                  </label>
+                  <label>
+                    Vendor / Customer / Source
+                    <input id="recordParty" type="text" required placeholder="Vendor, customer, marketplace, class attendee group" />
+                  </label>
+                  <label>
+                    Payment method
+                    <select id="recordPaymentMethod">
+                      <option value="">Select</option>
+                      <option>Cash</option><option>Check</option><option>Card</option><option>Square</option>
+                      <option>Bank transfer</option><option>PayPal</option><option>Venmo</option><option>Other</option>
+                    </select>
+                  </label>
+                  <label>
+                    Total amount
+                    <input id="recordAmount" type="number" step="0.01" min="0" required />
+                  </label>
+                  <label>
+                    Tax amount
+                    <input id="recordTaxAmount" type="number" step="0.01" min="0" value="0" />
+                  </label>
+                  <label>
+                    Final category
+                    <select id="recordCategory" required></select>
+                  </label>
+                  <label>
+                    Suggested category
+                    <input id="recordSuggestedCategory" type="text" readonly placeholder="No suggestion yet" />
+                  </label>
+                  <label>
+                    Primary activity
+                    <select id="recordPrimaryActivity" required></select>
+                  </label>
+                  <label>
+                    Income category
+                    <select id="recordIncomeCategory"></select>
+                  </label>
+                  <label class="full">
+                    Business activity tags
+                    <div id="activityCheckboxes" class="checkbox-grid"></div>
+                  </label>
+                  <label class="full">
+                    Description
+                    <input id="recordDescription" type="text" placeholder="What this was for" />
+                  </label>
+                  <label class="full">
+                    Notes
+                    <textarea id="recordNotes" rows="3" placeholder="Operational note"></textarea>
+                  </label>
+                  <label class="full">
+                    Accountant / tax notes
+                    <textarea id="recordTaxNotes" rows="3" placeholder="Sales tax handling, deduction considerations, accounting context"></textarea>
+                  </label>
+                  <div class="full checkbox-row">
+                    <label><input id="recordPaperOriginal" type="checkbox" /> Paper original retained</label>
+                    <label><input id="recordPhotoReview" type="checkbox" /> Add to receipt photo review queue</label>
+                    <label><input id="recordReimbursable" type="checkbox" /> Reimbursable</label>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel form-panel">
+                <div class="panel-head"><h3>Receipt images and line items</h3></div>
+                <div class="stack">
+                  <label class="upload-drop">
+                    <input id="recordAttachments" type="file" accept="image/*" multiple capture="environment" />
+                    <span>Add receipt photos or take a picture</span>
+                    <small>Images are stored locally in IndexedDB.</small>
+                  </label>
+                  <div id="attachmentPreview" class="attachment-grid"></div>
+                  <div class="toolbar-row wrap">
+                    <button id="addLineItemBtn" class="btn secondary" type="button">Add line item</button>
+                    <button id="splitEvenlyBtn" class="btn ghost" type="button">Split evenly by line items</button>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="data-table compact">
+                      <thead>
+                        <tr>
+                          <th>Description</th>
+                          <th>Category</th>
+                          <th>Activity</th>
+                          <th>Amount</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody id="lineItemsBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="form-footer">
+              <div id="formStatus" class="muted"></div>
+              <div class="section-actions">
+                <button id="clearFormBtn" class="btn ghost" type="button">Clear form</button>
+                <button id="saveRecordBtn" class="btn" type="submit">Save record</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section id="view-reports" class="view">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Summaries and exports</p>
+              <h2>Reports</h2>
+            </div>
+            <div class="section-actions">
+              <select id="reportYear"></select>
+              <button id="printReportBtn" class="btn secondary" type="button">Print report</button>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head"><h3>Generated report set</h3></div>
+              <div class="stack compact">
+                <button class="btn secondary report-action" data-report="monthlyExpense" type="button">Monthly expense summary</button>
+                <button class="btn secondary report-action" data-report="monthlyIncome" type="button">Monthly income summary</button>
+                <button class="btn secondary report-action" data-report="annualExpense" type="button">Annual expense summary</button>
+                <button class="btn secondary report-action" data-report="annualIncome" type="button">Annual income summary</button>
+                <button class="btn secondary report-action" data-report="profitLoss" type="button">Profit / loss summary</button>
+                <button class="btn secondary report-action" data-report="categoryTotals" type="button">Totals by category</button>
+                <button class="btn secondary report-action" data-report="activityTotals" type="button">Totals by activity</button>
+                <button class="btn secondary report-action" data-report="uncategorized" type="button">Uncategorized report</button>
+                <button class="btn secondary report-action" data-report="missingReceipt" type="button">Missing receipt report</button>
+                <button class="btn secondary report-action" data-report="audit" type="button">Audit review report</button>
+                <button class="btn secondary report-action" data-report="taxYear" type="button">Tax-year summary</button>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h3>Export tools</h3></div>
+              <div class="stack compact">
+                <button id="exportCsvBtn" class="btn" type="button">Export all records CSV</button>
+                <button id="exportJsonBtn" class="btn secondary" type="button">Export full JSON backup</button>
+                <button id="exportHtmlReportBtn" class="btn secondary" type="button">Export printer-friendly HTML report</button>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel report-panel">
+            <div class="panel-head split"><h3 id="reportTitle">Report output</h3><span id="reportMeta" class="muted"></span></div>
+            <div id="reportOutput" class="report-output"></div>
+          </section>
+        </section>
+
+        <section id="view-categories" class="view">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Editable category system</p>
+              <h2>Category management</h2>
+            </div>
+          </div>
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head split"><h3>Expense categories</h3><button class="btn small secondary" data-add-category="expense" type="button">Add</button></div>
+              <div id="expenseCategoryList" class="editable-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head split"><h3>Income categories</h3><button class="btn small secondary" data-add-category="income" type="button">Add</button></div>
+              <div id="incomeCategoryList" class="editable-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-rules" class="view">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Suggested classification</p>
+              <h2>Vendor and keyword rules</h2>
+            </div>
+          </div>
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head"><h3>Create rule</h3></div>
+              <form id="ruleForm" class="form-grid pad">
+                <label>
+                  Rule name
+                  <input id="ruleName" type="text" required />
+                </label>
+                <label>
+                  Match type
+                  <select id="ruleMatchType">
+                    <option value="vendor">Vendor contains</option>
+                    <option value="keyword">Keyword in description / notes</option>
+                  </select>
+                </label>
+                <label>
+                  Match value
+                  <input id="ruleMatchValue" type="text" required placeholder="amazon, square, propane, convention" />
+                </label>
+                <label>
+                  Applies to
+                  <select id="ruleAppliesTo">
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                    <option value="both">Both</option>
+                  </select>
+                </label>
+                <label>
+                  Suggested category
+                  <select id="ruleCategory"></select>
+                </label>
+                <label>
+                  Suggested activity
+                  <select id="ruleActivity"></select>
+                </label>
+                <label class="full">
+                  Confidence note
+                  <input id="ruleNote" type="text" placeholder="Why this suggestion is appropriate" />
+                </label>
+                <div class="full toolbar-row">
+                  <button class="btn" type="submit">Save rule</button>
+                </div>
+              </form>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h3>Existing rules</h3></div>
+              <div id="rulesList" class="editable-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-templates" class="view">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Repeatable entries</p>
+              <h2>Templates</h2>
+            </div>
+          </div>
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head"><h3>Create template from scratch</h3></div>
+              <form id="templateForm" class="form-grid pad">
+                <label>Template name<input id="templateName" type="text" required /></label>
+                <label>
+                  Type
+                  <select id="templateType"><option value="income">Income</option><option value="expense">Expense</option></select>
+                </label>
+                <label>Vendor / customer<input id="templateParty" type="text" /></label>
+                <label>Amount<input id="templateAmount" type="number" step="0.01" min="0" /></label>
+                <label>Category<select id="templateCategory"></select></label>
+                <label>Primary activity<select id="templateActivity"></select></label>
+                <label class="full">Notes<textarea id="templateNotes" rows="3"></textarea></label>
+                <div class="full toolbar-row"><button class="btn" type="submit">Save template</button></div>
+              </form>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h3>Saved templates</h3></div>
+              <div id="templateList" class="editable-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-backup" class="view">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Transfer between devices</p>
+              <h2>Backup, import, and merge</h2>
+            </div>
+          </div>
+          <div class="grid two">
+            <section class="panel pad">
+              <h3>Export</h3>
+              <p class="muted">Use JSON for full-fidelity backups including records, attachments, categories, rules, templates, audit history, and settings.</p>
+              <div class="stack compact">
+                <button id="backupExportBtn" class="btn" type="button">Export full backup</button>
+                <button id="backupCsvBtn" class="btn secondary" type="button">Export records CSV</button>
+              </div>
+            </section>
+            <section class="panel pad">
+              <h3>Import and merge</h3>
+              <p class="muted">Merging compares persistent record IDs and content fingerprints. Near-duplicates are surfaced for review rather than silently overwritten.</p>
+              <label class="upload-drop small">
+                <input id="backupImportInput" type="file" accept="application/json,.json" />
+                <span>Choose JSON backup file</span>
+              </label>
+              <div class="toolbar-row wrap top-gap">
+                <button id="previewImportBtn" class="btn secondary" type="button">Preview import</button>
+                <button id="mergeImportBtn" class="btn" type="button">Merge import</button>
+                <button id="replaceImportBtn" class="btn danger" type="button">Replace all local data</button>
+              </div>
+            </section>
+          </div>
+          <section class="panel">
+            <div class="panel-head"><h3>Merge preview and dedup review</h3></div>
+            <div id="mergePreview" class="report-output"></div>
+          </section>
+        </section>
+
+        <section id="view-settings" class="view">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Preferences</p>
+              <h2>Settings</h2>
+            </div>
+          </div>
+          <div class="grid two">
+            <section class="panel pad">
+              <h3>Brand and defaults</h3>
+              <form id="settingsForm" class="form-grid">
+                <label>Business name<input id="settingBusinessName" type="text" /></label>
+                <label>Default tax year<select id="settingDefaultYear"></select></label>
+                <label>Default currency<input id="settingCurrency" type="text" maxlength="3" value="USD" /></label>
+                <label>Theme<select id="settingTheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+                <label class="full">Accountant name / label<input id="settingAccountantLabel" type="text" placeholder="Accountant notes label" /></label>
+                <div class="full toolbar-row"><button class="btn" type="submit">Save settings</button></div>
+              </form>
+            </section>
+            <section class="panel pad">
+              <h3>Maintenance</h3>
+              <div class="stack compact">
+                <button id="seedDemoBtn" class="btn secondary" type="button">Load sample data</button>
+                <button id="rebuildFingerprintsBtn" class="btn secondary" type="button">Rebuild fingerprints</button>
+                <button id="clearAllDataBtn" class="btn danger" type="button">Delete all local data</button>
+              </div>
+              <div id="storageStats" class="top-gap muted"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="recordDetailDialog" class="modal"></dialog>
+  <dialog id="confirmDialog" class="modal"></dialog>
+
+  <template id="listEmptyTemplate">
+    <div class="empty-state">Nothing to show.</div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
